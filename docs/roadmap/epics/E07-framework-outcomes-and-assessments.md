@@ -392,3 +392,21 @@ Saved board views live in one browser. Sharing today means sending the page addr
       "A team" is everyone who can see the outcomes; there are no narrower groups
 
 **Implemented in** `web/src/modules/frameworks/BoardViews.tsx`, `boardState.ts` (`listViewOf`, `boardQueryOf`), `boardState.test.ts`
+
+### E07-26 "Not assessed" status for outcomes
+
+**Status:** done · **Priority:** P2 · **Type:** feature
+
+Every outcome started as "Not evidenced", so a framework loaded in full read as all gaps before anyone had looked at it,
+and the status could not be cleared.
+
+- [x] A **Not assessed** status (gray, first in the list, lookup meta `unassessed: true`) is the starting status of every new outcome
+- [x] Not assessed outcomes are counted, but left out of the score and the share at target (`Tally.assessed`); the board says how many are not assessed yet
+- [x] The status has no weight and cannot be the target; the settings screen leaves it out of the weights
+- [x] The status is required: clearing it is a validation error, not a server error
+- [x] A profile file still sets the status the first time it is applied while the outcome has its starting status (now or the earlier "Not evidenced")
+- [x] Outcomes that already exist keep their status; set them to Not assessed where nobody has assessed them
+
+**Implemented in:** `server/src/modules/frameworks/index.ts` (`loadScale`, `tally`, defaults), `structure.ts`,
+`admin.ts`, `seed.ts`, migration `003_not_assessed.sql`; `web/src/modules/frameworks/Board.tsx`, `SettingsPage.tsx`;
+MCP `framework_progress` text; tests `frameworks/frameworks.test.ts` ("not assessed").

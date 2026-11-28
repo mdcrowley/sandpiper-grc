@@ -10,7 +10,7 @@ describe('frameworks settings screen (E07-23)', () => {
   it('reads and changes the target status, weights and reminder lead time, with audit', async () => {
     const before = (await t.api.get('/api/frameworks/settings')).body;
     expect(before).toMatchObject({ target_status: 'largely_met', review_reminder_days: 14, can_administer: true });
-    expect(before.statuses.map((s: any) => [s.value, s.weight])).toEqual([['not_evidenced', 0], ['partial', 0.33], ['largely_met', 0.67], ['met', 1]]);
+    expect(before.statuses.map((s: any) => [s.value, s.weight])).toEqual([['not_assessed', 0], ['not_evidenced', 0], ['partial', 0.33], ['largely_met', 0.67], ['met', 1]]);
 
     const saved = await t.api.put('/api/frameworks/settings', { target_status: 'met', weights: { partial: 0.4 }, review_reminder_days: 21 });
     expect(saved.status).toBe(200);

@@ -266,8 +266,8 @@ describe('status timeline', () => {
     expect(res.body.events.map((e: any) => [e.kind, e.from, e.to, e.name])).toEqual([
       ['snapshot', null, 'partial', 'Earlier'],
       ['snapshot', null, 'partial', 'Later'],
-      ['created', null, 'not_evidenced', null],
-      ['change', 'not_evidenced', 'partial', null],
+      ['created', null, 'not_assessed', null],
+      ['change', 'not_assessed', 'partial', null],
       ['change', 'partial', 'largely_met', null],
     ]);
     expect(res.body.events[3].by).toBe('Test Admin');

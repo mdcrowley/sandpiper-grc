@@ -12,7 +12,7 @@ import type { ColorName } from '../../core';
 export interface FrameworkSettings {
   target_status: string;
   review_reminder_days: number;
-  statuses: { value: string; label: string; color: string; weight: number }[];
+  statuses: { value: string; label: string; color: string; weight: number; unassessed?: boolean }[];
   can_administer: boolean;
 }
 
@@ -50,7 +50,9 @@ export function SettingsPage() {
   if (!data) return <div className="stack">{header}<Loading lines={6} label="Loading the settings" /></div>;
 
   const readOnly = !data.can_administer;
-  const ordered = data.statuses;
+  // "Not assessed" has no weight: those outcomes are left out of the score.
+  const ordered = data.statuses.filter((s) => !s.unassessed);
+  const unassessed = data.statuses.filter((s) => s.unassessed);
   const targetWeight = weights[target] ?? 0;
 
   async function save() {
@@ -90,6 +92,7 @@ export function SettingsPage() {
           <p className="muted fw-settings-intro">
             Each status counts for part of an outcome in the score out of 100. The target status is the line drawn on the board,
             the progress chart and assessment reports: an outcome at that status, or one weighing more, counts as on target.
+            {unassessed.length > 0 && <> Outcomes that are {unassessed.map((s) => `“${s.label}”`).join(' or ')} are counted but left out of the score and the share on target.</>}
           </p>
           <div className="fw-weights" role="group" aria-label="Weight of each status">
             {ordered.map((s) => (

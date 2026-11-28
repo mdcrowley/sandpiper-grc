@@ -63,7 +63,7 @@ describe('pilot seed', () => {
       target: 'A one-page statement', first_action: 'Write the statement', also_satisfies: 'PCI DSS 12.1; Insurer conditions',
     });
     expect(first.official_text).toMatch(/mission/);
-    expect(await byCode('GV.OC-02')).toMatchObject({ priority: false, status: 'not_evidenced', description: null });
+    expect(await byCode('GV.OC-02')).toMatchObject({ priority: false, status: 'not_assessed', description: null });
     expect((await byCode('ZZ.QQ-01')).official_text).toBe(MISSING_TEXT);
 
     const maps = (await t.api.get(`/api/framework-outcomes/${(await byCode('PR.AA-01')).id}/mappings`)).body;

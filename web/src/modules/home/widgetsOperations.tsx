@@ -10,7 +10,7 @@ import { MoreLink, Panel } from './parts';
 import { useSource } from './sources';
 import type { WidgetDef } from './types';
 
-interface Tally { total: number; counts: Record<string, number>; score: number; atTargetPct: number }
+interface Tally { total: number; assessed: number; counts: Record<string, number>; score: number; atTargetPct: number }
 interface Progress {
   statuses: { value: string; label: string; color: string }[];
   target: { score: number };
@@ -93,7 +93,7 @@ function FrameworkProgress() {
               color={now.priority.score >= p.target.score ? 'green' : 'teal'} />
             <p className="muted">
               {delta === 0 ? 'No change' : `${delta > 0 ? 'Up' : 'Down'} ${Math.abs(delta)} points`} since {first.name} ({formatDate(first.date)}).{' '}
-              {now.priority.atTargetPct}% of {now.priority.total} priority outcomes are at target.
+              {now.priority.atTargetPct}% of {now.priority.assessed} assessed priority outcomes are at target.
             </p>
             <div className="row">
               {p.statuses.map((s) => (

@@ -198,10 +198,10 @@ const frameworkProgress: ToolSpec = {
       const now = p.series[p.series.length - 1];
       const label = (v: string) => p.statuses.find((s: any) => s.value === v)?.label ?? v;
       out.push({
-        id: fw.id, name: p.framework.name ?? fw.name, outcomes: now.all.total, score: now.all.score, at_target: now.all.atTarget, at_target_pct: now.all.atTargetPct,
+        id: fw.id, name: p.framework.name ?? fw.name, outcomes: now.all.total, assessed: now.all.assessed ?? now.all.total, score: now.all.score, at_target: now.all.atTarget, at_target_pct: now.all.atTargetPct,
         target: p.target?.label ?? p.target?.value ?? null,
         by_status: Object.fromEntries(Object.entries(now.all.counts).map(([k, v]) => [label(k), v])),
-        priority: { total: now.priority.total, at_target_pct: now.priority.atTargetPct },
+        priority: { total: now.priority.total, assessed: now.priority.assessed ?? now.priority.total, at_target_pct: now.priority.atTargetPct },
         assessments: p.series.filter((s: any) => !s.current).map((s: any) => ({ name: s.name, date: s.date, score: s.all.score, at_target_pct: s.all.atTargetPct })),
         url: t.link('/frameworks', fw.id),
       });
@@ -209,7 +209,7 @@ const frameworkProgress: ToolSpec = {
     await t.progress(chosen.length, chosen.length, 'Done');
     return {
       text: out.length
-        ? out.map((f) => `${f.name}: ${f.at_target} of ${f.outcomes} outcomes at target (${f.at_target_pct}%), score ${f.score}. By status: ${Object.entries(f.by_status).map(([k, v]) => `${k} ${v}`).join(', ')}.`
+        ? out.map((f) => `${f.name}: ${f.at_target} of ${f.assessed} assessed outcomes at target (${f.at_target_pct}%), score ${f.score}${f.assessed < f.outcomes ? ` (${f.outcomes - f.assessed} of ${f.outcomes} not assessed yet, left out of the score)` : ''}. By status: ${Object.entries(f.by_status).map(([k, v]) => `${k} ${v}`).join(', ')}.`
           + (f.assessments.length ? ` Last assessment "${f.assessments[f.assessments.length - 1].name}" (${f.assessments[f.assessments.length - 1].date}): ${f.assessments[f.assessments.length - 1].at_target_pct}% at target.` : '')).join('\n')
         : 'No frameworks to show.',
       data: { frameworks: out },

@@ -19,41 +19,50 @@ export const TARGET_SETTING = 'frameworks.target_status';
 
 // ---------- status scale and tallies ----------
 
-export interface ScaleValue { value: string; label: string; color: string; weight: number }
-export interface Scale { values: ScaleValue[]; weightOf(status: string): number; target: { status: string; weight: number; score: number } }
-export interface Tally { total: number; counts: Record<string, number>; score: number; atTarget: number; atTargetPct: number }
+/** `unassessed` (lookup meta) marks the status of an outcome nobody has assessed yet: counted, but left out of the score and the share at target. */
+export interface ScaleValue { value: string; label: string; color: string; weight: number; unassessed: boolean }
+export interface Scale { values: ScaleValue[]; weightOf(status: string): number; isAssessed(status: string): boolean; target: { status: string; weight: number; score: number } }
+export interface Tally { total: number; assessed: number; counts: Record<string, number>; score: number; atTarget: number; atTargetPct: number }
 interface StatusRow { status: string; priority: boolean; function_code: string | null }
 
 /** The configurable status scale: lookup `outcome_status`, numeric weight (0 to 1) in `meta.weight`. */
 export async function loadScale(ctx: ModuleContext): Promise<Scale> {
   const values = (await ctx.lookups.values('outcome_status')).map((v) => ({
     value: v.value, label: v.label, color: v.color ?? 'gray',
-    weight: Math.min(1, Math.max(0, Number(v.meta?.weight) || 0)),
+    unassessed: v.meta?.unassessed === true,
+    weight: v.meta?.unassessed === true ? 0 : Math.min(1, Math.max(0, Number(v.meta?.weight) || 0)),
   }));
   const weights = new Map(values.map((v) => [v.value, v.weight]));
   const weightOf = (s: string) => weights.get(s) ?? 0;
+  const unassessed = new Set(values.filter((v) => v.unassessed).map((v) => v.value));
+  const isAssessed = (s: string) => !unassessed.has(s);
   const wanted = await ctx.settings.get<string>(TARGET_SETTING, 'largely_met');
   const status = weights.has(wanted) ? wanted : values[values.length - 1]?.value ?? wanted;
-  return { values, weightOf, target: { status, weight: weightOf(status), score: Math.round(weightOf(status) * 100) } };
+  return { values, weightOf, isAssessed, target: { status, weight: weightOf(status), score: Math.round(weightOf(status) * 100) } };
 }
 
-/** Counts by status, a weighted score out of 100, and how many are at or above the target status. */
+/** Counts by status, a weighted score out of 100, and how many are at or above the target status.
+ *  Outcomes not yet assessed are counted but left out of the score and the share at target, so an
+ *  outcome nobody has looked at never reads as a gap. */
 export function tally(rows: StatusRow[], scale: Scale): Tally {
   const counts: Record<string, number> = Object.fromEntries(scale.values.map((v) => [v.value, 0]));
   let weight = 0;
   let atTarget = 0;
+  let assessed = 0;
   for (const r of rows) {
     counts[r.status] = (counts[r.status] ?? 0) + 1;
+    if (!scale.isAssessed(r.status)) continue;
+    assessed += 1;
     const w = scale.weightOf(r.status);
     weight += w;
     if (w >= scale.target.weight && scale.target.weight > 0) atTarget += 1;
   }
   const total = rows.length;
   return {
-    total, counts,
-    score: total ? Math.round((weight / total) * 100) : 0,
+    total, assessed, counts,
+    score: assessed ? Math.round((weight / assessed) * 100) : 0,
     atTarget,
-    atTargetPct: total ? Math.round((atTarget / total) * 100) : 0,
+    atTargetPct: assessed ? Math.round((atTarget / assessed) * 100) : 0,
   };
 }
 
@@ -72,6 +81,7 @@ const mod: ModuleDef = {
 
   async seedDefaults(ctx) {
     await ctx.lookups.ensure('outcome_status', [
+      { value: 'not_assessed', label: 'Not assessed', color: 'gray', sort: 5, meta: { weight: 0, unassessed: true } },
       { value: 'not_evidenced', label: 'Not evidenced', color: 'red', sort: 10, meta: { weight: 0 } },
       { value: 'partial', label: 'Partial', color: 'amber', sort: 20, meta: { weight: 0.33 } },
       { value: 'largely_met', label: 'Largely met', color: 'blue', sort: 30, meta: { weight: 0.67 } },
@@ -158,7 +168,7 @@ const mod: ModuleDef = {
         description: { label: 'Plain-language description', type: 'longtext' },
         priority: { label: 'Priority outcome', type: 'boolean', default: false },
         designation: { label: 'Designation', type: 'text' },
-        status: { label: 'Status', type: 'lookup', list: 'outcome_status', default: DEFAULT_STATUS },
+        status: { label: 'Status', type: 'lookup', list: 'outcome_status', required: true, default: DEFAULT_STATUS },
         target: { label: 'Target', type: 'longtext' },
         owner_id: { label: 'Owner', type: 'user' },
         phase: { label: 'Phase', type: 'lookup', list: 'outcome_phase' },

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import type { ModuleContext, Row, SeedOptions } from '../../core/module.ts';
 import { knownNames, parseMapping, parseMappings } from './mappings.ts';
 import { flattenReference, loadCsf2, type ReferenceFramework } from './reference.ts';
-import { DEFAULT_STATUS, saveStructure } from './structure.ts';
+import { STARTING_STATUSES, saveStructure } from './structure.ts';
 
 export const DESIGNATIONS_FILE = 'csf_subcategory_designations.csv';
 export const PROFILE_FILE = 'csf_target_profile.psv';
@@ -147,7 +147,7 @@ async function seedPilot(ctx: ModuleContext, opts: SeedOptions): Promise<string>
     // The status is only set the first time this outcome's profile row is applied, and only
     // while it still has the starting value, so a status changed by a person always stands.
     const status = match(statuses, cell(row, 'Status'));
-    if (status && !o.profile_applied_at && o.status === DEFAULT_STATUS && status !== o.status) patch.status = status;
+    if (status && !o.profile_applied_at && STARTING_STATUSES.includes(o.status) && status !== o.status) patch.status = status;
     if (Object.keys(patch).length) {
       await ctx.resources.update('framework_outcome', o.id, patch);
       changed += 1;
@@ -250,7 +250,7 @@ async function seedDev(ctx: ModuleContext): Promise<string> {
       const d = (await ctx.db.one<{ d: string }>(`select (current_date - $1::int)::text as d`, [daysAgo]))!.d;
       await ctx.resources.create('assessment_snapshot', { framework_id: fw.id, name, taken_on: d, notes });
     };
-    await set(sample, (i) => (i % 4 === 0 ? 'partial' : DEFAULT_STATUS), true);
+    await set(sample, (i) => (i % 4 === 0 ? 'partial' : 'not_evidenced'), true);
     await dated(BASELINE, 56, 'Sample data: starting position.');
     await set(sample.slice(0, 14), (i) => (i % 3 === 0 ? 'largely_met' : 'partial'));
     await dated('Mid-quarter review', 14, 'Sample data: six weeks of progress.');

@@ -1,7 +1,10 @@
 import type { ModuleContext, Row } from '../../core/module.ts';
 
 export const COLORS = ['gray', 'blue', 'teal', 'green', 'amber', 'orange', 'red', 'purple'];
-export const DEFAULT_STATUS = 'not_evidenced';
+/** New outcomes start as not assessed (E07-26); before that they started as not evidenced. */
+export const DEFAULT_STATUS = 'not_assessed';
+/** Statuses a profile file may still replace the first time it is applied to an outcome. */
+export const STARTING_STATUSES = [DEFAULT_STATUS, 'not_evidenced'];
 
 /** Inserts or updates functions and their categories for one framework. */
 export async function saveStructure(ctx: ModuleContext, frameworkId: string, functions: Row[]): Promise<void> {

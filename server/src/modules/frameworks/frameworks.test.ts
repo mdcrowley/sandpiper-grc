@@ -10,7 +10,7 @@ beforeAll(async () => { t = await testApp(); });
 afterAll(async () => { await t.close(); });
 
 const outcome = (code: string, extra: Record<string, unknown> = {}) =>
-  t.api.post('/api/framework-outcomes', { framework_id: fw, code, official_text: `Official wording for ${code}`, ...extra });
+  t.api.post('/api/framework-outcomes', { framework_id: fw, code, official_text: `Official wording for ${code}`, status: 'not_evidenced', ...extra });
 
 describe('frameworks and outcomes', () => {
   it('creates a framework with functions and categories', async () => {
@@ -97,8 +97,8 @@ describe('board', () => {
     expect(res.status).toBe(200);
     const b = res.body;
     expect(b.framework).toMatchObject({ key: 'tiny', name: 'Tiny Framework' });
-    expect(b.statuses.map((s: any) => s.value)).toEqual(['not_evidenced', 'partial', 'largely_met', 'met']);
-    expect(b.statuses.map((s: any) => s.weight)).toEqual([0, 0.33, 0.67, 1]);
+    expect(b.statuses.map((s: any) => s.value)).toEqual(['not_assessed', 'not_evidenced', 'partial', 'largely_met', 'met']);
+    expect(b.statuses.map((s: any) => s.weight)).toEqual([0, 0, 0.33, 0.67, 1]);
     expect(b.target).toMatchObject({ status: 'largely_met', score: 67 });
     expect(b.functions.map((f: any) => f.code)).toEqual(['AA', 'BB']);
     const [aa, bb] = b.functions;
@@ -212,8 +212,8 @@ describe('assessments', () => {
     expect(cmp.status).toBe(200);
     expect(cmp.body.from).toMatchObject({ name: 'Winter', date: '2025-01-10' });
     expect(cmp.body.to).toMatchObject({ name: 'Spring', date: '2025-04-10' });
-    expect(cmp.body.overall.from.all.counts).toEqual({ not_evidenced: 4, partial: 0, largely_met: 0, met: 0 });
-    expect(cmp.body.overall.to.all.counts).toEqual({ not_evidenced: 2, partial: 1, largely_met: 1, met: 0 });
+    expect(cmp.body.overall.from.all.counts).toEqual({ not_assessed: 0, not_evidenced: 4, partial: 0, largely_met: 0, met: 0 });
+    expect(cmp.body.overall.to.all.counts).toEqual({ not_assessed: 0, not_evidenced: 2, partial: 1, largely_met: 1, met: 0 });
     expect(cmp.body.overall.to.all.score).toBe(25);
     expect(cmp.body.overall.to.priority).toMatchObject({ total: 3, atTarget: 1 });
     const aa = cmp.body.functions.find((f: any) => f.code === 'AA');
@@ -241,7 +241,7 @@ describe('assessments', () => {
     // Priority outcomes: AA.XX-01 largely met (0.67), BB.ZZ-01 partial (0.33), AA.XX-02 not evidenced.
     expect(res.body.series.map((p: any) => p.priority.score)).toEqual([0, 33, 33]);
     expect(res.body.series.map((p: any) => p.all.atTarget)).toEqual([0, 1, 2]);
-    expect(res.body.series[2].all.counts).toEqual({ not_evidenced: 1, partial: 1, largely_met: 1, met: 1 });
+    expect(res.body.series[2].all.counts).toEqual({ not_assessed: 0, not_evidenced: 1, partial: 1, largely_met: 1, met: 1 });
   });
 
   it('lists, renames and removes snapshots through the generic routes', async () => {
@@ -267,5 +267,39 @@ describe('configurable lists', () => {
     const rows = await t.db.query<{ list_key: string; module: string }>(
       `select list_key, module from lookup_lists where list_key in ('outcome_status', 'outcome_phase') order by list_key`);
     expect(rows).toEqual([{ list_key: 'outcome_phase', module: 'frameworks' }, { list_key: 'outcome_status', module: 'frameworks' }]);
+  });
+});
+
+describe('not assessed (E07-26)', () => {
+  it('starts new outcomes as not assessed and leaves them out of the score and the share at target', async () => {
+    const made = await t.api.post('/api/frameworks', { key: 'na', name: 'Not assessed check' });
+    const nf = made.body.id;
+    const add = (code: string, extra: Record<string, unknown> = {}) =>
+      t.api.post('/api/framework-outcomes', { framework_id: nf, code, official_text: `Wording for ${code}`, ...extra });
+    const first = await add('NA.AA-01');
+    expect(first.body.status).toBe('not_assessed');
+    await add('NA.AA-02');
+    await add('NA.AA-03', { status: 'met' });
+    await add('NA.AA-04', { status: 'not_evidenced' });
+
+    const board = (await t.api.get(`/api/frameworks/${nf}/board`)).body;
+    expect(board.statuses.find((s: any) => s.value === 'not_assessed')).toMatchObject({ label: 'Not assessed', weight: 0, unassessed: true });
+    // Two assessed outcomes: one met (100) and one not evidenced (0).
+    expect(board.summary.all).toMatchObject({ total: 4, assessed: 2, score: 50, atTarget: 1, atTargetPct: 50 });
+    expect(board.summary.all.counts).toMatchObject({ not_assessed: 2, not_evidenced: 1, met: 1 });
+
+    // The status cannot be cleared; an outcome nobody has looked at is "not assessed".
+    const cleared = await t.api.patch(`/api/framework-outcomes/${first.body.id}`, { status: null });
+    expect(cleared.status).toBe(400);
+    expect(cleared.body.error.fields.status).toBeTruthy();
+  });
+
+  it('gives the not assessed status no weight on the settings screen', async () => {
+    const bad = await t.api.put('/api/frameworks/settings', { weights: { not_assessed: 0.5 } });
+    expect(bad.status).toBe(400);
+    expect(bad.body.error.fields['weights.not_assessed']).toMatch(/left out of the score/);
+    const target = await t.api.put('/api/frameworks/settings', { target_status: 'not_assessed' });
+    expect(target.status).toBe(400);
+    expect((await t.api.put('/api/frameworks/settings', { weights: { not_assessed: 0 } })).status).toBe(200);
   });
 });

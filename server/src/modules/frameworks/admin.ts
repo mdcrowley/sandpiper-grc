@@ -12,12 +12,13 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export interface FrameworkSettings {
   target_status: string;
   review_reminder_days: number;
-  statuses: { value: string; label: string; color: string; weight: number }[];
+  statuses: { value: string; label: string; color: string; weight: number; unassessed: boolean }[];
 }
 
 async function readSettings(ctx: ModuleContext): Promise<FrameworkSettings> {
   const statuses = (await ctx.lookups.values('outcome_status')).map((v) => ({
-    value: v.value, label: v.label, color: v.color ?? 'gray', weight: Math.min(1, Math.max(0, Number(v.meta?.weight) || 0)),
+    value: v.value, label: v.label, color: v.color ?? 'gray', unassessed: v.meta?.unassessed === true,
+    weight: v.meta?.unassessed === true ? 0 : Math.min(1, Math.max(0, Number(v.meta?.weight) || 0)),
   }));
   const wanted = await ctx.settings.get<string>(TARGET_SETTING, 'largely_met');
   const lead = Math.min(90, Math.max(0, Math.round(Number(await ctx.settings.get<number>(LEAD_SETTING, DEFAULT_LEAD_DAYS)) || 0)));
@@ -56,6 +57,9 @@ export function registerAdmin(ctx: ModuleContext) {
         for (const [status, raw] of Object.entries(b.weights as Row)) {
           const w = Number(raw);
           if (!weights.has(status)) errors[`weights.${status}`] = `There is no status "${status}".`;
+          else if (current.statuses.find((s) => s.value === status)?.unassessed) {
+            if (Number(raw) !== 0) errors[`weights.${status}`] = 'An outcome not yet assessed is left out of the score, so this status has no weight.';
+          }
           else if (raw === null || raw === '' || !Number.isFinite(w) || w < 0 || w > 1) errors[`weights.${status}`] = 'A weight is a number from 0 to 1 (0% to 100%).';
           else weights.set(status, Math.round(w * 100) / 100);
         }

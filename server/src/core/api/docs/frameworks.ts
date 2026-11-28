@@ -6,7 +6,7 @@ import { q, route } from './helpers.ts';
 const FW = '{ id: uuid, key: string, name: string, version: string | null, description: string | null }';
 const STATUSES = '[{ value: string, label: string, color: string, weight: number "0 to 1" }]';
 const TARGET = '{ status: string, weight: number, score: integer }';
-const TALLY = '{ total: integer, counts: { [status]: integer }, score: integer "Weighted score out of 100", atTarget: integer, atTargetPct: integer }';
+const TALLY = '{ total: integer, assessed: integer "Outcomes that have been assessed", counts: { [status]: integer }, score: integer "Weighted score out of 100 over assessed outcomes", atTarget: integer, atTargetPct: integer "Share of assessed outcomes at target" }';
 const BOTH = `all: ${TALLY}, priority: ${TALLY}`;
 const STATUS_ROW = '{ outcome_id: uuid, code: string, title: string | null, function_code: string | null, category_code: string | null, priority: boolean, status: string }';
 const EVIDENCE = '{ id: uuid, outcome_id: uuid, title: string, description: string | null, location: string | null, collected_on: date | null, expires_on: date | null, created_at?: datetime, ... }';
@@ -109,7 +109,7 @@ export const DOCS: RouteDoc[] = [
       previous: { id: uuid, name: string, taken_on: date } | null,
       categories: [{ code: string, name: string, function_code: string }],
       statuses: ${STATUSES}, target: ${TARGET}, ${BOTH},
-      functions: [{ code: string, name: string, color: string, total: integer, counts: { [status]: integer }, score: integer, atTarget: integer, atTargetPct: integer }],
+      functions: [{ code: string, name: string, color: string, total: integer, assessed: integer, counts: { [status]: integer }, score: integer, atTarget: integer, atTargetPct: integer }],
       outcomes: [${STATUS_ROW}] }`,
   }),
 

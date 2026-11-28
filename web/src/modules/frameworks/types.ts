@@ -1,8 +1,9 @@
 // Shapes returned by the frameworks API (server/src/modules/frameworks/index.ts).
 import type { ColorName } from '../../core';
 
-export interface ScaleValue { value: string; label: string; color: ColorName; weight: number }
-export interface Tally { total: number; counts: Record<string, number>; score: number; atTarget: number; atTargetPct: number }
+export interface ScaleValue { value: string; label: string; color: ColorName; weight: number; unassessed?: boolean }
+/** `assessed` leaves out outcomes not yet assessed; the score and the share at target are worked out over those. */
+export interface Tally { total: number; assessed: number; counts: Record<string, number>; score: number; atTarget: number; atTargetPct: number }
 export interface Target { status: string; weight: number; score: number }
 export interface FrameworkRef { id: string; key: string; name: string; version: string | null; description?: string | null }
 

@@ -141,7 +141,7 @@ status `done`; issues in progress, open or blocked are counted in the total only
 | [E04](epics/E04-inventory-and-relationship-map.md) | Inventory and relationship map | done | 24 / 24 |
 | [E05](epics/E05-change-enablement.md) | Change enablement | done | 13 / 13 |
 | [E06](epics/E06-vendors-and-contracts.md) | Vendors and contracts | done | 25 / 25 |
-| [E07](epics/E07-framework-outcomes-and-assessments.md) | Framework outcomes and assessments | done | 25 / 25 |
+| [E07](epics/E07-framework-outcomes-and-assessments.md) | Framework outcomes and assessments | done | 26 / 26 |
 | [E08](epics/E08-risks-actions-and-obligations.md) | Risks, actions and obligations | done | 23 / 23 |
 | [E09](epics/E09-security-incidents-and-notification-clocks.md) | Security incidents and notification clocks | done | 25 / 25 |
 | [E10](epics/E10-policies-training-exceptions-exercises-vulnerabilities.md) | Policies, training, exceptions, exercises and vulnerabilities | done | 18 / 18 |
@@ -181,7 +181,7 @@ status `done`; issues in progress, open or blocked are counted in the total only
 | [E44](epics/E44-navigation-and-usability.md) | Navigation and usability | done | 10 / 10 |
 | [E45](epics/E45-product-gaps-wave-24-review.md) | Product gaps found in the wave 24 review | done | 67 / 67 |
 | [E46](epics/E46-wave-26-new-areas-and-remaining-gaps.md) | Wave 26: new areas and the remaining gaps | done | 74 / 74 |
-| | **Total** | | **983 / 994** |
+| | **Total** | | **984 / 995** |
 
 Wave 27 finished every open issue that could be built in code (E46-53 to E46-74, E45-61, E40-15).
 After it, a data load can create disabled accounts used only to name employees and vendor contacts in
@@ -190,6 +190,8 @@ can read source files from folders an administrator allowed instead of receiving
 strict path guards and an audit of every file read (E18-96, MCP `list_local_files` and
 `attach_local_file`), and clients that cannot use MCP prompts or resources get them as the tools
 `read_guide` and `get_prompt` (E18-97).
+Outcomes now start as **Not assessed**, which is left out of the score and the share at target, so a
+framework loaded in full no longer reads as all gaps (E07-26).
 Enterprise risk: an appetite change can go through an approval workflow. Dashboards: the change
 success gauge reads the changes module's rate, the Board summary shows the safety indicators, and a
 widget shows one strategic measure. Funder review readiness counts the previous review's open

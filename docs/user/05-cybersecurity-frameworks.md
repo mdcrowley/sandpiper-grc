@@ -32,10 +32,13 @@ Every outcome has one status. The colors are the same on every screen, and a key
 
 | Status | Color | Counts toward the score as |
 |---|---|---|
+| Not assessed | Gray | left out |
 | Not evidenced | Red | 0 |
 | Partial | Amber | 33 |
 | Largely met | Blue | 67 |
 | Met | Green | 100 |
+
+Every new outcome starts as **Not assessed**: nobody has looked at it yet. Not assessed outcomes are counted on the board, but they are left out of the score and of the share at target, so loading a whole framework does not make it read as all gaps. Once an outcome has been looked at and nothing was found, set it to **Not evidenced**. The status cannot be left empty.
 
 An outcome is "at target" when its status is the target status or better. With the usual target, that means **Largely met** or **Met**.
 
@@ -49,7 +52,7 @@ Open **Security > Framework outcomes**. The line under the title names the frame
 
 The summary card at the top shows:
 
-- a ring with the percentage of priority outcomes at target, and the count beside it, for example "5 of 53 priority outcomes at "Largely met" or better", with the score and the target score underneath. If no outcome is a priority outcome, all outcomes are counted instead;
+- a ring with the percentage of priority outcomes at target, and the count beside it, for example "5 of 53 priority outcomes at "Largely met" or better", with the score and the target score underneath. When some outcomes are not assessed yet, the count reads "of" the assessed outcomes and the line underneath says how many are not assessed. If no outcome is a priority outcome, all outcomes are counted instead;
 - a bar of all outcomes split by status;
 - one box per status, with the number of outcomes in that status and, underneath, how many of those are priority outcomes. On the board, select a box to show only that status (select it again to remove the filter). In the table view, a box opens the table filtered to that status.
 
@@ -317,7 +320,7 @@ For NIST CSF 2.0, **Check official wording** (needs **Edit**) compares the outco
 
 Open **Security > Framework outcomes** and the **Settings** tab (also under **More**, and on the **Administration** page). Everyone who can see the outcomes can read the settings; changing them needs the **Administer** permission on frameworks. Every change is recorded in the audit log.
 
-- **Scoring**: the weight of each status, as a percentage of an outcome (usually 0, 33, 67 and 100). The score out of 100 is the average weight of the outcomes.
+- **Scoring**: the weight of each status, as a percentage of an outcome (usually 0, 33, 67 and 100). The score out of 100 is the average weight of the assessed outcomes. **Not assessed** has no weight and cannot be the target status, so it is not listed here.
 - **Target status**: the line drawn on the board, the progress chart and assessment reports. An outcome at that status, or at one that weighs more, counts as on target. The target status needs a weight above 0%.
 - **Days before the review date**: when the first review reminder goes out (0 to 90; 0 sends only the reminder on the day). The same setting is listed under **Administration** > **Reminders**.
 
@@ -360,7 +363,7 @@ A reference file is one JSON object:
 | `categories` | A list under each function. Each needs a `code` and a `name`. |
 | `outcomes` | A list under each category. Each needs a `code` (up to 60 characters) and its `text`. Every outcome must sit under a category. |
 
-Function, category and outcome codes must each be unique within the file. A file may hold up to 5,000 outcomes. New outcomes start as **Not evidenced**.
+Function, category and outcome codes must each be unique within the file. A file may hold up to 5,000 outcomes. New outcomes start as **Not assessed**.
 
 ## Assessments
 
@@ -392,7 +395,7 @@ The **Progress over time** card starts with a sentence saying how the score for 
 
 Hover over a point to read the snapshot's name, date and scores.
 
-The **score** is a number from 0 to 100. Each outcome counts as 0, 33, 67 or 100 according to its status (see "Status colors" above) and the score is the average. A rising line means outcomes are moving up the scale.
+The **score** is a number from 0 to 100. Each outcome counts as 0, 33, 67 or 100 according to its status (see "Status colors" above) and the score is the average. Outcomes that are not assessed are left out. A rising line means outcomes are moving up the scale.
 
 The **Snapshots** table below the chart gives the same figures in numbers. For each snapshot, and for "Now (not saved)", it shows the date, a bar of outcomes by status, **Score, priority**, **Score, all** and **Priority at target**. Select a snapshot's name to open it, or **Report** to open its printable report.
 

@@ -131,6 +131,7 @@ export function BoardPage({ view = 'board' }: { view?: 'board' | 'table' }) {
   const filtered = isFiltered(filters);
   const headline = filters.priority || summary.priority.total > 0 ? summary.priority : summary.all;
   const headlineWhat = headline === summary.priority ? 'priority outcomes' : 'outcomes';
+  const unassessedCount = headline.total - headline.assessed;
 
   const more: MenuItem[] = [
     { label: 'Coverage of other frameworks', icon: 'link', to: '/frameworks/coverage' },
@@ -177,9 +178,12 @@ export function BoardPage({ view = 'board' }: { view?: 'board' | 'table' }) {
           <div className="fw-hero-main">
             <TargetRing tally={headline} size={112} label={`All functions, ${headlineWhat}`} />
             <div>
-              <div className="fw-hero-figure"><strong>{headline.atTarget}</strong> of {headline.total}</div>
-              <div className="fw-hero-label">{headlineWhat} at “{targetLabel}” or better</div>
-              <div className="fw-hero-sub">Score {headline.score} of 100 · target {target.score}</div>
+              <div className="fw-hero-figure"><strong>{headline.atTarget}</strong> of {headline.assessed}</div>
+              <div className="fw-hero-label">{unassessedCount > 0 ? 'assessed ' : ''}{headlineWhat} at “{targetLabel}” or better</div>
+              <div className="fw-hero-sub">
+                Score {headline.score} of 100 · target {target.score}
+                {unassessedCount > 0 && <> · {unassessedCount} not assessed yet</>}
+              </div>
             </div>
           </div>
           <div className="fw-hero-side">
