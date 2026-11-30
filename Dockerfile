@@ -18,7 +18,7 @@
 # --- 1. web build -----------------------------------------------------------------------------
 # Static files, the same for every platform: built once on the builder's own platform, which
 # keeps multi-platform builds fast (no emulation for this stage).
-FROM --platform=$BUILDPLATFORM node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 AS web
+FROM --platform=$BUILDPLATFORM node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS web
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
@@ -31,13 +31,13 @@ COPY docs/user ./docs/user
 RUN npm run build
 
 # --- 2. production packages -------------------------------------------------------------------
-FROM node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 AS deps
+FROM node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
 
 # --- 3. runtime -------------------------------------------------------------------------------
-FROM node:24-bookworm-slim@sha256:dc26ae92c9fb15cf6b1d63e20f0944b2efe0f115b20e00be48fb23fceb061c54 AS runtime
+FROM node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS runtime
 LABEL org.opencontainers.image.title="Sandpiper GRC" \
       org.opencontainers.image.description="Governance, risk and compliance for transit organizations" \
       org.opencontainers.image.source="https://github.com/mdcrowley/sandpiper-grc" \
