@@ -1,6 +1,6 @@
 # E18 Quality and known defects
 
-**Status:** done (97 of 97 issues done)
+**Status:** done (98 of 98 issues done)
 
 ## Goal
 
@@ -116,6 +116,9 @@ has never been checked, so nobody relies on something untested.
 | E18-93 | User guide contradictions | done | P2 |
 | E18-94 | Module actor columns follow the named person in a load | done | P2 |
 | E18-95 | Accounts for attribution only in a data load (MCP `create_account`) | done | P2 |
+| E18-96 | Local file import for data loads | done | P1 |
+| E18-97 | The user guide and prompts as tools | done | P1 |
+| E18-98 | MCP clients and an internal certificate authority (`NODE_EXTRA_CA_CERTS`) | done | P2 |
 
 ---
 
@@ -1784,3 +1787,16 @@ Claude Desktop offers an assistant the server's tools but not its MCP prompts or
 - [x] Tests: `mcp/local-files.test.ts` (same text as the resource and as `prompts/get`)
 
 **Implemented in:** `modules/mcp/tools-guide.ts`, `guide.ts`, `server.ts`, `tools.ts`.
+
+### E18-98 MCP clients and an internal certificate authority
+
+**Status:** done · **Priority:** P2 · **Type:** documentation
+
+Node.js trusts only the public certificate authorities built into it, so the stdio bridge and Claude
+Code could not connect to a server whose HTTPS certificate comes from an organization's own
+(enterprise) certificate authority, and nothing said how to fix it.
+
+- [x] MCP guide, The stdio bridge: the errors (`UNABLE_TO_GET_ISSUER_CERT_LOCALLY`, `SELF_SIGNED_CERT_IN_CHAIN`, `UNABLE_TO_VERIFY_LEAF_SIGNATURE`), `NODE_EXTRA_CA_CERTS` in the client's `env` with an example, making the PEM file with `certutil -encode`, Claude Code, and never `NODE_TLS_REJECT_UNAUTHORIZED=0`
+- [x] MCP guide troubleshooting row; user guide (AI assistants and MCP) and installation guide (HTTPS) point to it
+
+**Implemented in:** `docs/mcp.md`, `docs/user/21-ai-assistants-and-mcp.md`, `docs/installation.md`.

@@ -65,6 +65,8 @@ Turning **AI assistant access (MCP)** off refuses every assistant immediately. A
    - **Other MCP clients**: copy the `mcpServers` entry **Over HTTP (Streamable HTTP)**, or **As a local command (stdio)** for clients that only start local programs. Some clients name the fields a little differently; see the client's documentation.
 9. Ask your assistant something, such as "What is waiting for me in Sandpiper?".
 
+If Sandpiper's HTTPS certificate comes from your organization's own certificate authority, Claude Desktop's bridge and Claude Code cannot connect at first, because Node.js trusts only public certificate authorities: the error names `UNABLE_TO_GET_ISSUER_CERT_LOCALLY` or a similar certificate problem. Ask your administrator for the authority's certificates as one PEM file and add `"NODE_EXTRA_CA_CERTS": "<path to that file>"` to the entry's `env`, beside `GRC_URL` (for Claude Code, set it in the environment before starting it). The [MCP guide](../mcp.md#the-stdio-bridge) has an example.
+
 Your connected assistants are listed on the same card with what they may do, when they expire, when they were last used, how many calls they made in 30 days, how many tools they may use and any address limit. Select **Tools** to change which tools one may use, and **Disconnect** to stop one at once.
 
 ### Connecting a remote connector by signing in

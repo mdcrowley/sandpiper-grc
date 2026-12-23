@@ -599,6 +599,39 @@ It has no dependencies and runs on any Node.js 18 or later, including the portab
   waiting request, with the reason on standard error, so the client never hangs.
 - Warns on standard error when `GRC_URL` is plain `http` to another computer.
 
+**A certificate from your own certificate authority.** Node.js trusts only the public
+certificate authorities built into it, not the ones Windows or macOS trust, so when the server's
+HTTPS certificate comes from an internal (enterprise) certificate authority the bridge cannot
+connect. It writes `Could not reach https://.../mcp:` followed by
+`UNABLE_TO_GET_ISSUER_CERT_LOCALLY`, `SELF_SIGNED_CERT_IN_CHAIN` or
+`UNABLE_TO_VERIFY_LEAF_SIGNATURE` to standard error (in Claude Desktop, the server's log under
+Settings > Developer). Save your authority's root certificate, and any intermediate certificates,
+in one PEM file on the computer that runs the bridge, and name it in `NODE_EXTRA_CA_CERTS` beside
+`GRC_URL`:
+
+```json
+{
+  "mcpServers": {
+    "sandpiper": {
+      "command": "node",
+      "args": ["C:\\Tools\\sandpiper-mcp-stdio.mjs"],
+      "env": {
+        "GRC_URL": "https://grc.example.org",
+        "GRC_TOKEN": "grc_pat_...",
+        "NODE_EXTRA_CA_CERTS": "C:\\Tools\\internal-ca.pem"
+      }
+    }
+  }
+}
+```
+
+The certificates are added to Node.js's own list, which is kept. On Windows a certificate
+authority's certificate can be written as PEM with `certutil -encode ca.cer internal-ca.pem`
+(from a `.cer` file in DER form); put the root first and any intermediates after it. Claude Code
+reads the same variable when it connects over HTTP: set `NODE_EXTRA_CA_CERTS` in the environment
+before starting it. Never use `NODE_TLS_REJECT_UNAUTHORIZED=0` instead: it switches certificate
+checks off for every connection, and the token could then be sent to an impostor.
+
 ## Troubleshooting
 
 | Symptom | Cause and fix |
@@ -613,6 +646,7 @@ It has no dependencies and runs on any Node.js 18 or later, including the portab
 | A tool is missing from the list | Not allowed by the administrator, not chosen for the role or the token, write access is off, the token is read only, or the person cannot see that part of the application |
 | "not a record type you can see" | The type is not loaded here, or needs a permission (restricted types need `security.view`) |
 | The bridge exits at once | `GRC_URL` or `GRC_TOKEN` is not set in the client's configuration (`env`) |
+| The bridge or Claude Code says `UNABLE_TO_GET_ISSUER_CERT_LOCALLY`, `SELF_SIGNED_CERT_IN_CHAIN` or `UNABLE_TO_VERIFY_LEAF_SIGNATURE` | The server's certificate comes from an internal certificate authority that Node.js does not know. Set `NODE_EXTRA_CA_CERTS` to a PEM file of that authority's certificates ([The stdio bridge](#the-stdio-bridge)) |
 | `405` on `GET /mcp` | Expected: the server is stateless; clients fall back to POST only |
 | A connector says the server has no sign-in, or the metadata is `404` | OAuth is off, MCP access is off, or the address is not HTTPS: set the public address (`auth.public_url`) to the `https://` address |
 | The consent screen says the connector "asked to return to an address it did not register" | The redirect address differs from its registration. Remove the connector and let it register again, or fix the address an administrator entered |

@@ -789,6 +789,11 @@ Plain HTTP is accepted only on the loopback address. Choose one of:
   the log (`The new TLS certificate was NOT loaded`) and the old certificate stays in use, so
   a renewal tool that writes the two files one after the other is safe.
 
+A certificate from your organization's own certificate authority is trusted by browsers on
+computers that trust that authority, but not by programs built on Node.js, such as the MCP bridge
+and Claude Code: give them the authority's certificates with `NODE_EXTRA_CA_CERTS`
+([MCP](mcp.md#the-stdio-bridge)).
+
 Either way the session cookie is marked `Secure` and HTTPS responses carry
 `Strict-Transport-Security`. Starting on a reachable address with neither a certificate nor
 `GRC_ALLOW_INSECURE=1` stops with
